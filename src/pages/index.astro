@@ -1,0 +1,61 @@
+---
+import { getCollection } from 'astro:content';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { categories, noteUrl, site } from '../site';
+
+const notes = await getCollection('notes');
+const overview = notes.find(({ id }) => id === 'overview');
+const featured = ['javascript', 'react', 'browser'];
+const featuredNotes = featured.flatMap((slug) => notes.filter(({ id }) => id === slug));
+---
+<SiteLayout active="home">
+  <div class="shell home">
+    <section class="hero" aria-labelledby="home-title">
+      <div class="hero-intro">
+        <h1 id="home-title">{site.titleLines[0]}<span>{site.titleLines[1]}</span></h1>
+        <p>{site.intro}</p>
+        <a class="primary-link" href="/notes/">浏览全部笔记</a>
+      </div>
+      {overview && (
+        <aside class="reading-card" aria-labelledby="reading-title">
+          <h2 id="reading-title"><a href={noteUrl(overview.id)}>{overview.data.title}</a></h2>
+          <p>{overview.data.description}</p>
+          <ul class="reading-series" role="list">
+            <li><a href={noteUrl('html-css')}>HTML 与 CSS</a></li>
+            <li><a href={noteUrl('javascript')}>JavaScript</a></li>
+            <li><a href="/notes/#frameworks">Vue 与 React</a></li>
+          </ul>
+        </aside>
+      )}
+    </section>
+
+    <section class="home-section" aria-labelledby="topics-title">
+      <h2 id="topics-title">按专题浏览</h2>
+      <ul class="topic-grid" role="list">
+        {categories.map(({ id, title, description }) => (
+          <li>
+            <a class="topic" href={`/notes/#${id}`}>
+              <span class="topic-count">{notes.filter(({ data }) => data.category === id).length} 篇</span>
+              <strong>{title}</strong>
+              <span>{description}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="home-section" aria-labelledby="featured-title">
+      <h2 id="featured-title">专题笔记</h2>
+      <ul class="note-list" role="list">
+        {featuredNotes.map(({ id, data }) => (
+          <li>
+            <a href={noteUrl(id)}>
+              <strong>{data.title}</strong>
+              <span>{data.description}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  </div>
+</SiteLayout>

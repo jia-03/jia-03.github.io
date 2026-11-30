@@ -1,0 +1,54 @@
+---
+import { site } from '../site';
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  active?: 'home' | 'notes';
+}
+
+const { title, description = site.intro, active } = Astro.props;
+const pageTitle = title ? `${title} · ${site.title}` : site.title;
+const canonical = Astro.site && new URL(Astro.url.pathname, Astro.site);
+const github = Astro.site?.hostname.endsWith('.github.io')
+  ? `https://github.com/${Astro.site.hostname.replace(/\.github\.io$/, '')}`
+  : undefined;
+---
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#f7f8f6" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    {canonical && <link rel="canonical" href={canonical} />}
+    <title>{pageTitle}</title>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">跳到正文</a>
+    <header class="site-header">
+      <div class="shell header-inner">
+        <a class="brand" href="/" aria-label={`${site.title}首页`}>
+          <span class="brand-mark" aria-hidden="true">{'{ }'}</span>
+          <span>{site.title}</span>
+        </a>
+        <nav class="site-nav" aria-label="主导航">
+          <a href="/" aria-current={active === 'home' ? 'page' : undefined}>首页</a>
+          <a href="/notes/" aria-current={active === 'notes' ? 'page' : undefined}>全部笔记</a>
+        </nav>
+      </div>
+    </header>
+    <main id="main-content" tabindex="-1">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="shell footer-inner">
+        <span>{site.title}</span>
+        {github && <a href={github}>GitHub</a>}
+      </div>
+    </footer>
+  </body>
+</html>

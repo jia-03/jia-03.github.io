@@ -1,0 +1,50 @@
+---
+import { getCollection, render } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import TableOfContents from '../../components/TableOfContents.astro';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import { categories } from '../../site';
+
+export async function getStaticPaths() {
+  return (await getCollection('notes')).map((note) => ({ params: { slug: note.id }, props: { note } }));
+}
+
+interface Props {
+  note: CollectionEntry<'notes'>;
+}
+
+const { note } = Astro.props;
+const { title, description, category } = note.data;
+const group = categories.find(({ id }) => id === category);
+const { Content, headings } = await render(note);
+---
+<SiteLayout title={title} description={description} active="notes">
+  <div class="shell reading-layout">
+    <article class="article">
+      <nav class="breadcrumb" aria-label="当前位置">
+        <a href="/notes/">全部笔记</a>
+        {group && <><span aria-hidden="true">/</span><a href={`/notes/#${group.id}`}>{group.title}</a></>}
+      </nav>
+      <header class="article-header">
+        <h1>{title}</h1>
+        <p class="article-deck">{description}</p>
+        <p class="article-history">早期备考笔记，框架和工具相关示例可结合对应版本阅读。</p>
+      </header>
+      {headings.length > 0 && (
+        <details class="toc-mobile">
+          <summary>文章目录</summary>
+          <TableOfContents headings={headings} />
+        </details>
+      )}
+      <div class="prose"><Content /></div>
+    </article>
+    {headings.length > 0 && (
+      <aside class="toc-desktop">
+        <nav aria-label="文章目录">
+          <p class="toc-label">文章目录</p>
+          <TableOfContents headings={headings} />
+        </nav>
+      </aside>
+    )}
+  </div>
+</SiteLayout>

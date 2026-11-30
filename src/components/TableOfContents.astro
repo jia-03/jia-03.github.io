@@ -1,0 +1,17 @@
+---
+import type { MarkdownHeading } from 'astro';
+
+interface Props {
+  headings: MarkdownHeading[];
+}
+
+const { headings } = Astro.props;
+const baseDepth = Math.min(...headings.map(({ depth }) => depth));
+---
+<ul class="toc-list" role="list">
+  {headings.map(({ depth, slug, text }) => (
+    <li style={`--depth: ${Math.min(depth - baseDepth, 3)}`}>
+      <a href={`#${slug}`}>{text}</a>
+    </li>
+  ))}
+</ul>
