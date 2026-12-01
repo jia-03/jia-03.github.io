@@ -29,8 +29,8 @@ const github = Astro.site?.hostname.endsWith('.github.io')
   </head>
   <body>
     <a class="skip-link" href="#main-content">跳到正文</a>
-    <header class="site-header">
-      <div class="shell header-inner">
+    <header class="shell site-header glass">
+      <div class="header-inner">
         <a class="brand" href="/" aria-label={`${site.title}首页`}>
           <span class="brand-mark" aria-hidden="true">{site.author.at(0)?.toUpperCase()}</span>
           <span>{site.author}</span>
@@ -38,7 +38,7 @@ const github = Astro.site?.hostname.endsWith('.github.io')
         <nav class="site-nav" aria-label="主导航">
           <a href="/" aria-current={active === 'home' ? 'page' : undefined}>首页</a>
           <a href="/notes/" aria-current={active === 'notes' ? 'page' : undefined}>笔记</a>
-          {github && <a href={github}>GitHub</a>}
+          {github && <a class="nav-profile" href={github}>GitHub</a>}
         </nav>
       </div>
     </header>

@@ -17,7 +17,7 @@ const groups = categories.map((category) => ({
       <p>{notes.length} 篇笔记，按技术专题整理。</p>
     </header>
     <div class="archive-layout">
-      <nav class="archive-nav" aria-labelledby="archive-nav-title">
+      <nav class="archive-nav glass" aria-labelledby="archive-nav-title">
         <h2 id="archive-nav-title">专题索引</h2>
         <ul class="topic-list" role="list">
           {overview && <li><a href="#overview">{overview.data.title}</a></li>}
@@ -28,7 +28,7 @@ const groups = categories.map((category) => ({
       </nav>
       <div class="archive-content">
         {overview && (
-          <section id="overview" class="archive-section" aria-labelledby="section-overview">
+          <section id="overview" class="archive-section glass" aria-labelledby="section-overview">
             <h2 id="section-overview">开始复习</h2>
             <ul class="note-list" role="list">
               <li><a href={noteUrl(overview.id)}><strong>{overview.data.title}</strong><span>{overview.data.description}</span></a></li>
@@ -36,7 +36,7 @@ const groups = categories.map((category) => ({
           </section>
         )}
         {groups.map(({ id, title, notes }) => (
-          <section id={id} class="archive-section" aria-labelledby={`section-${id}`}>
+          <section id={id} class="archive-section glass" aria-labelledby={`section-${id}`}>
             <h2 id={`section-${id}`}>{title}</h2>
             <ul class="note-list" role="list">
               {notes.map(({ id: slug, data }) => (

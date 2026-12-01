@@ -14,7 +14,7 @@ const featuredNotes = featured.flatMap((slug) => notes.filter(({ id }) => id ===
       <div class="hero-scene" aria-hidden="true">
         <img src="/images/study-desk-spring.webp" alt="" width="1440" height="960" fetchpriority="high" />
       </div>
-      <div class="hero-intro">
+      <div class="hero-intro glass">
         <p class="hero-author">你好，我是 <b>{site.author}</b>。</p>
         <h1 id="home-title">{site.titleLines[0]}<span>{site.titleLines[1]}</span></h1>
         <p class="hero-description">{site.intro}</p>
@@ -25,7 +25,7 @@ const featuredNotes = featured.flatMap((slug) => notes.filter(({ id }) => id ===
       </div>
     </section>
 
-    <div class="home-columns">
+    <div class="home-sections">
       <section aria-labelledby="featured-title">
         <div class="section-header">
           <h2 id="featured-title">精选笔记</h2>
@@ -34,7 +34,7 @@ const featuredNotes = featured.flatMap((slug) => notes.filter(({ id }) => id ===
         <ul class="post-list" role="list">
           {featuredNotes.map(({ id, data }) => (
             <li>
-              <a href={noteUrl(id)}>
+              <a class="glass" href={noteUrl(id)}>
                 <span class="post-category">{categories.find(({ id }) => id === data.category)?.title}</span>
                 <h3>{data.title}</h3>
                 <p>{data.description}</p>
@@ -44,7 +44,7 @@ const featuredNotes = featured.flatMap((slug) => notes.filter(({ id }) => id ===
         </ul>
       </section>
 
-      <aside aria-labelledby="topics-title" class="topic-panel">
+      <section aria-labelledby="topics-title" class="topic-panel glass">
         <h2 id="topics-title">按专题浏览</h2>
         <ul class="topic-list" role="list">
           {categories.map(({ id, title }) => (
@@ -56,7 +56,7 @@ const featuredNotes = featured.flatMap((slug) => notes.filter(({ id }) => id ===
             </li>
           ))}
         </ul>
-      </aside>
+      </section>
     </div>
   </div>
 </SiteLayout>
