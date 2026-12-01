@@ -21,7 +21,7 @@ const github = Astro.site?.hostname.endsWith('.github.io')
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#f7f8f6" />
+    <meta name="theme-color" content="#faf9fc" />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
     {canonical && <link rel="canonical" href={canonical} />}
@@ -32,12 +32,13 @@ const github = Astro.site?.hostname.endsWith('.github.io')
     <header class="site-header">
       <div class="shell header-inner">
         <a class="brand" href="/" aria-label={`${site.title}首页`}>
-          <span class="brand-mark" aria-hidden="true">{'{ }'}</span>
-          <span>{site.title}</span>
+          <span class="brand-mark" aria-hidden="true">{site.author.at(0)?.toUpperCase()}</span>
+          <span>{site.author}</span>
         </a>
         <nav class="site-nav" aria-label="主导航">
           <a href="/" aria-current={active === 'home' ? 'page' : undefined}>首页</a>
-          <a href="/notes/" aria-current={active === 'notes' ? 'page' : undefined}>全部笔记</a>
+          <a href="/notes/" aria-current={active === 'notes' ? 'page' : undefined}>笔记</a>
+          {github && <a href={github}>GitHub</a>}
         </nav>
       </div>
     </header>
@@ -46,7 +47,7 @@ const github = Astro.site?.hostname.endsWith('.github.io')
     </main>
     <footer class="site-footer">
       <div class="shell footer-inner">
-        <span>{site.title}</span>
+        <span>{site.author} · {site.title}</span>
         {github && <a href={github}>GitHub</a>}
       </div>
     </footer>

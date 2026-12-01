@@ -5,6 +5,10 @@ import { categories, noteUrl } from '../../site';
 
 const notes = (await getCollection('notes')).sort((a, b) => a.data.order - b.data.order);
 const overview = notes.find(({ data }) => data.category === 'overview');
+const groups = categories.map((category) => ({
+  ...category,
+  notes: notes.filter(({ data }) => data.category === category.id),
+}));
 ---
 <SiteLayout title="全部笔记" description="按专题浏览前端面试技术笔记和复习大纲。" active="notes">
   <div class="shell archive">
@@ -12,27 +16,36 @@ const overview = notes.find(({ data }) => data.category === 'overview');
       <h1>全部笔记</h1>
       <p>{notes.length} 篇笔记，按技术专题整理。</p>
     </header>
-    <nav class="archive-nav" aria-label="笔记分类">
-      {overview && <a href="#overview">{overview.data.title}</a>}
-      {categories.map(({ id, title }) => <a href={`#${id}`}>{title}</a>)}
-    </nav>
-    {overview && (
-      <section id="overview" class="archive-section" aria-labelledby="section-overview">
-        <h2 id="section-overview">开始复习</h2>
-        <ul class="note-list" role="list">
-          <li><a href={noteUrl(overview.id)}><strong>{overview.data.title}</strong><span>{overview.data.description}</span></a></li>
-        </ul>
-      </section>
-    )}
-    {categories.map(({ id, title }) => (
-      <section id={id} class="archive-section" aria-labelledby={`section-${id}`}>
-        <h2 id={`section-${id}`}>{title}</h2>
-        <ul class="note-list" role="list">
-          {notes.filter(({ data }) => data.category === id).map(({ id: slug, data }) => (
-            <li><a href={noteUrl(slug)}><strong>{data.title}</strong><span>{data.description}</span></a></li>
+    <div class="archive-layout">
+      <nav class="archive-nav" aria-labelledby="archive-nav-title">
+        <h2 id="archive-nav-title">专题索引</h2>
+        <ul class="topic-list" role="list">
+          {overview && <li><a href="#overview">{overview.data.title}</a></li>}
+          {groups.map(({ id, title, notes }) => (
+            <li><a href={`#${id}`}><span>{title}</span><span class="topic-count">{notes.length} 篇</span></a></li>
           ))}
         </ul>
-      </section>
-    ))}
+      </nav>
+      <div class="archive-content">
+        {overview && (
+          <section id="overview" class="archive-section" aria-labelledby="section-overview">
+            <h2 id="section-overview">开始复习</h2>
+            <ul class="note-list" role="list">
+              <li><a href={noteUrl(overview.id)}><strong>{overview.data.title}</strong><span>{overview.data.description}</span></a></li>
+            </ul>
+          </section>
+        )}
+        {groups.map(({ id, title, notes }) => (
+          <section id={id} class="archive-section" aria-labelledby={`section-${id}`}>
+            <h2 id={`section-${id}`}>{title}</h2>
+            <ul class="note-list" role="list">
+              {notes.map(({ id: slug, data }) => (
+                <li><a href={noteUrl(slug)}><strong>{data.title}</strong><span>{data.description}</span></a></li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+    </div>
   </div>
 </SiteLayout>
