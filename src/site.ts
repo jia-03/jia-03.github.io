@@ -13,6 +13,7 @@ export const categories = [
   { id: 'web', title: '浏览器与网络' },
   { id: 'engineering', title: '工程实践' },
   { id: 'coding', title: '算法与手写题' },
+  { id: 'misc', title: '杂项' },
 ] as const;
 
 export const noteUrl = (id: string) => `/notes/${id}/`;
