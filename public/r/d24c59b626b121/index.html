@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'self'; frame-src blob:; base-uri 'none'; form-action 'none'">
+  <link rel="icon" href="data:,">
+  <title>专属链接</title>
+  <style>
+    html,body { margin:0; height:100%; overflow:hidden; background:#f8f6ef; color:#233e38 }
+    body { display:grid; place-items:center; font:16px/1.8 system-ui,sans-serif }
+    main { text-align:center; padding:24px }
+    h1 { font-size:23px; margin:0 0 10px }
+    p { margin:0; color:#45635b }
+    iframe { border:0; width:100%; height:100%; position:fixed; inset:0; background:#f8f6ef }
+  </style>
+</head>
+<body>
+  <main aria-live="polite">
+    <h1>正在打开…</h1>
+    <p></p>
+    <noscript>请使用开启了 JavaScript 的浏览器打开完整链接。</noscript>
+  </main>
+  <script type="module">
+    const notice = (heading, text) => {
+      document.querySelector('h1').textContent = heading;
+      document.querySelector('p').textContent = text;
+    };
+
+    async function openPage() {
+      const token = location.hash.slice(1);
+      if (!/^[a-f0-9]{64}$/.test(token)) {
+        notice('请打开完整链接', '请从原消息复制整条链接，包括 # 及其后面的内容。');
+        return;
+      }
+      if (!window.crypto?.subtle) {
+        notice('请换用系统浏览器', '复制完整链接，在 Safari 或 Chrome 中打开。');
+        return;
+      }
+      let payload;
+      try {
+        const response = await fetch('./content.bin', {
+          cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer'
+        });
+        if (!response.ok) throw new Error();
+        payload = new Uint8Array(await response.arrayBuffer());
+      } catch {
+        notice('页面暂时无法加载', '请检查网络连接后刷新页面。');
+        return;
+      }
+
+      try {
+        const bytes = Uint8Array.from(token.match(/../g), hex => parseInt(hex, 16));
+        const key = await crypto.subtle.importKey('raw', bytes, 'AES-GCM', false, ['decrypt']);
+        const html = await crypto.subtle.decrypt(
+          { name: 'AES-GCM', iv: payload.subarray(0, 12) }, key, payload.subarray(12)
+        );
+        // Keep in-page anchors and downloads separate from the original share URL.
+        const frame = document.createElement('iframe');
+        frame.title = '正文';
+        frame.referrerPolicy = 'no-referrer';
+        frame.src = URL.createObjectURL(new Blob([html], { type:'text/html;charset=utf-8' }));
+        document.body.replaceChildren(frame);
+      } catch {
+        notice('链接无法打开', '请核对完整链接，或请分享人重新发送。');
+      }
+    }
+    window.addEventListener('hashchange', () => location.reload());
+    openPage();
+  </script>
+</body>
+</html>
